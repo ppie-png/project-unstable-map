@@ -1,0 +1,96 @@
+name: Publish to Modrinth
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  modrinth:
+    runs-on: ubuntu-latest
+    env:
+      GAME_VERSION: "26.4.1"
+      FABRIC_API_ID: "P7dR8mSH"
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      RELEASE_NAME: ${{ github.event.release.name }}
+      RELEASE_BODY: ${{ github.event.release.body }}
+      MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download release files
+        run: |
+          mkdir -p release_files
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "project-unstable-map-*.jar" \
+            --pattern "SECURITY.txt" \
+            --dir release_files
+
+      - name: Verify SHA-256 and build Modrinth payload
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, json, os, re, sys
+
+          jars = sorted(glob.glob("release_files/project-unstable-map-*.jar"))
+          if not jars:
+              sys.exit("Keine .jar-Datei im GitHub-Release gefunden!")
+
+          # Falls irgendwann eine eigene *-modrinth.jar ohne GitHub-Updater mitgeliefert wird, diese bevorzugen
+          modrinth_jars = [j for j in jars if j.endswith("-modrinth.jar")]
+          jar_path = modrinth_jars[0] if modrinth_jars else jars[0]
+          jar_name = os.path.basename(jar_path)
+
+          # SHA-256 gegen SECURITY.txt pruefen (wenn Dateiname uebereinstimmt)
+          sec_path = "release_files/SECURITY.txt"
+          if os.path.exists(sec_path):
+              sec = open(sec_path, encoding="utf-8").read()
+              m_file = re.search(r"^File:\s+(\S+)", sec, re.M)
+              m_hash = re.search(r"^SHA-256:\s+([0-9a-fA-F]{64})", sec, re.M)
+              if m_file and m_hash and m_file.group(1) == jar_name:
+                  h = hashlib.sha256()
+                  with open(jar_path, "rb") as f:
+                      for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                          h.update(chunk)
+                  actual = h.hexdigest().lower()
+                  expected = m_hash.group(1).lower()
+                  if actual != expected:
+                      sys.exit(f"ABBRUCH: SHA-256 stimmt nicht ({actual} != {expected})")
+                  print(f"SHA-256 OK: {actual}")
+
+          tag = os.environ["RELEASE_TAG"].lstrip("v")
+          name = os.environ.get("RELEASE_NAME") or f"Project Unstable Map {tag}"
+          body = os.environ.get("RELEASE_BODY") or ""
+
+          payload = {
+              "name": name,
+              "version_number": tag,
+              "changelog": body,
+              "dependencies": [
+                  {"project_id": os.environ["FABRIC_API_ID"], "dependency_type": "required"}
+              ],
+              "game_versions": [os.environ["GAME_VERSION"]],
+              "version_type": "release",
+              "loaders": ["fabric"],
+              "featured": True,
+              "project_id": os.environ["MODRINTH_PROJECT_ID"],
+              "file_parts": ["file"],
+              "primary_file": "file",
+          }
+
+          with open("payload.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_f:
+              env_f.write(f"JAR_PATH={jar_path}\n")
+          print(f"Bereit fuer Modrinth: {jar_name} (Version {tag})")
+          PY
+
+      - name: Upload version to Modrinth
+        run: |
+          curl -sS --fail-with-body -X POST "https://api.modrinth.com/v2/version" \
+            -H "Authorization: ${MODRINTH_TOKEN}" \
+            -H "User-Agent: ppie-png/project-unstable-map (github-actions-release)" \
+            -F "data=<payload.json;type=application/json" \
+            -F "file=@${JAR_PATH}"
