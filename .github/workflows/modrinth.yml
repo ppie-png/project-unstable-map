@@ -11,7 +11,7 @@ jobs:
   modrinth:
     runs-on: ubuntu-latest
     env:
-      GAME_VERSION: "26.4.1"
+      FALLBACK_GAME_VERSION: "26.4.1"
       FABRIC_API_ID: "P7dR8mSH"
       RELEASE_TAG: ${{ github.event.release.tag_name }}
       RELEASE_NAME: ${{ github.event.release.name }}
@@ -27,38 +27,66 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --pattern "project-unstable-map-*.jar" \
             --pattern "SECURITY.txt" \
+            --pattern "modrinth.sha256" \
             --dir release_files
 
       - name: Verify SHA-256 and build Modrinth payload
         run: |
           python3 - <<'PY'
-          import glob, hashlib, json, os, re, sys
+          import glob, hashlib, json, os, re, sys, zipfile
 
           jars = sorted(glob.glob("release_files/project-unstable-map-*.jar"))
           if not jars:
               sys.exit("Keine .jar-Datei im GitHub-Release gefunden!")
 
-          # Falls irgendwann eine eigene *-modrinth.jar ohne GitHub-Updater mitgeliefert wird, diese bevorzugen
+          # Bevorzugt die Modrinth-Variante ohne GitHub-Auto-Updater
           modrinth_jars = [j for j in jars if j.endswith("-modrinth.jar")]
           jar_path = modrinth_jars[0] if modrinth_jars else jars[0]
           jar_name = os.path.basename(jar_path)
 
-          # SHA-256 gegen SECURITY.txt pruefen (wenn Dateiname uebereinstimmt)
+          def sha256_file(path):
+              h = hashlib.sha256()
+              with open(path, "rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest().lower()
+
+          actual = sha256_file(jar_path)
+          verified = False
+
+          # 1. Pruefung ueber modrinth.sha256 (fuer *-modrinth.jar)
+          sha_path = "release_files/modrinth.sha256"
+          if os.path.exists(sha_path):
+              for line in open(sha_path, encoding="utf-8"):
+                  parts = line.strip().split()
+                  if len(parts) >= 2 and parts[1] == jar_name:
+                      expected = parts[0].lower()
+                      if actual != expected:
+                          sys.exit(f"ABBRUCH: SHA-256 stimmt nicht ({actual} != {expected})")
+                      print(f"SHA-256 OK (modrinth.sha256): {actual}")
+                      verified = True
+
+          # 2. Pruefung ueber SECURITY.txt (fuer normale .jar)
           sec_path = "release_files/SECURITY.txt"
-          if os.path.exists(sec_path):
+          if not verified and os.path.exists(sec_path):
               sec = open(sec_path, encoding="utf-8").read()
               m_file = re.search(r"^File:\s+(\S+)", sec, re.M)
               m_hash = re.search(r"^SHA-256:\s+([0-9a-fA-F]{64})", sec, re.M)
               if m_file and m_hash and m_file.group(1) == jar_name:
-                  h = hashlib.sha256()
-                  with open(jar_path, "rb") as f:
-                      for chunk in iter(lambda: f.read(1024 * 1024), b""):
-                          h.update(chunk)
-                  actual = h.hexdigest().lower()
                   expected = m_hash.group(1).lower()
                   if actual != expected:
                       sys.exit(f"ABBRUCH: SHA-256 stimmt nicht ({actual} != {expected})")
-                  print(f"SHA-256 OK: {actual}")
+                  print(f"SHA-256 OK (SECURITY.txt): {actual}")
+                  verified = True
+
+          # Exakte Minecraft-Version automatisch aus fabric.mod.json lesen (Fallback: 26.4.1)
+          game_version = os.environ["FALLBACK_GAME_VERSION"]
+          with zipfile.ZipFile(jar_path, "r") as zf:
+              if "fabric.mod.json" in zf.namelist():
+                  meta = json.loads(zf.read("fabric.mod.json").decode("utf-8"))
+                  mc = meta.get("custom", {}).get("project_unstable_map:minecraft", "").strip()
+                  if mc:
+                      game_version = mc
 
           tag = os.environ["RELEASE_TAG"].lstrip("v")
           name = os.environ.get("RELEASE_NAME") or f"Project Unstable Map {tag}"
@@ -71,7 +99,7 @@ jobs:
               "dependencies": [
                   {"project_id": os.environ["FABRIC_API_ID"], "dependency_type": "required"}
               ],
-              "game_versions": [os.environ["GAME_VERSION"]],
+              "game_versions": [game_version],
               "version_type": "release",
               "loaders": ["fabric"],
               "featured": True,
@@ -84,7 +112,7 @@ jobs:
               json.dump(payload, f)
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_f:
               env_f.write(f"JAR_PATH={jar_path}\n")
-          print(f"Bereit fuer Modrinth: {jar_name} (Version {tag})")
+          print(f"Bereit fuer Modrinth: {jar_name} (Version {tag}, MC {game_version}, SHA-verified={verified})")
           PY
 
       - name: Upload version to Modrinth

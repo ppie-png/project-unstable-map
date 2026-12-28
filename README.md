@@ -1,35 +1,77 @@
+<div align="center">
+
 # Project Unstable Map
 
-The whole Project Unstable world as a 3D map inside Minecraft. Press **J** to open it.
+**The entire 1:1 Project Unstable world — rendered in full 3D right inside Minecraft.**  
+Press **`J`** to explore 31 iconic builds across the Overworld, Nether, and End, set live in-world waypoints, and navigate without leaking a single base.
 
-The map only opens on the Project Unstable server. The mod is optional: you can always join without it.
+**Minecraft `26.4.1` · Fabric · 100% Optional · [Download Latest Release](https://github.com/ppie-png/project-unstable-map/releases/latest) · [Discord](https://discord.gg/3XNvgYCVTm)**
+
+![Project Unstable 3D Map Overview](images/overview.png)
+
+</div>
+
+---
+
+> **Optional Server Companion:** The map only unlocks while playing on the **Project Unstable** server. You can always join and play without installing it.
+
+---
+
+## Features
+
+- **Full 3D World, Zero Base Leaks** — Covers the entire playable world up to the exact borders across the **Overworld**, **Nether** (cutaway roof), **End**, and a dedicated **Underground** layer (*Theo's Prison*). Never shows other players or newly loaded chunks.
+- **Block-Accurate Exploration** — Terrain you visit yourself upgrades locally on your PC to block-level accuracy (saved in `project-unstable-map`). No Distant Horizons or Bobby needed.
+- **31 Iconic Landmarks & Instant Search** — Click any banner or start typing to search and smoothly fly the map camera straight there.
+- **Zero-Lag In-World Waypoint** — Right-click anywhere to set a live 3D waypoint with automatic `1:8` Nether conversion and a smooth arrival banner above your hotbar. Renders every frame (Lunar Client HUD Caching compatible).
+- **Streamer Mode** — Toggle **`My position: hidden`** (top right) to hide your player arrow, coordinates, and distances everywhere and always open the map centered on Spawn.
+- **Tactile Map-Table Audio** — Custom cloth, wood, and tongue-drum sounds tuned to the same key, tied to Minecraft's **UI** volume slider and muteable in one click.
+
+| Spawn Castle & City | Live In-World Waypoint |
+| :---: | :---: |
+| ![Spawn Castle in 3D](images/spawn.png) | ![In-World Waypoint](images/waypoint.png) |
+
+---
 
 ## Install
 
-You need Minecraft 26.4.1 with Fabric and [Fabric API](https://modrinth.com/mod/fabric-api).
+You need **Minecraft `26.4.1`** with **Fabric Loader (`>= 0.20.1`)** and **[Fabric API](https://modrinth.com/mod/fabric-api)**.
 
-1. Download `project-unstable-map-….jar` from the [latest release](https://github.com/ppie-png/project-unstable-map/releases/latest).
-2. Put it into your `mods` folder and start the game.
+1. Download `project-unstable-map-….jar` from the **[latest release](https://github.com/ppie-png/project-unstable-map/releases/latest)** *(or install via Modrinth)*.
+2. Drop it into your `mods` folder and launch the game.
 
-You only do this once. When a new version comes out, the mod gets it by itself. It runs from the next start of the game.
+When installed from GitHub, the mod automatically checks for signed updates on startup and applies them on the next launch. *(The Modrinth build disables self-updating so Modrinth manages updates natively.)*
+
+---
 
 ## Controls
 
-| | |
+| Action | Input |
 | --- | --- |
-| Drag | move the map |
-| Right drag | rotate and tilt |
-| Scroll | zoom |
-| Click a name | fly there |
-| Right click | set a waypoint, right click it again to remove it |
-| Type | search |
+| Open / Close Map | **`J`** *(rebindable)* or **`Esc`** |
+| Move Map | **Left-click & drag** |
+| Rotate & Tilt | **Right-click & drag** |
+| Zoom *(locked to cursor)* | **Mouse wheel** |
+| Fly Camera to Landmark | **Click** a name or banner |
+| Set / Remove Waypoint | **Right-click** terrain, banner, or waypoint cross |
+| Search Landmarks | **Type** → **`Enter`** |
+| Previous / Next Build | **`←`** / **`→`** arrow keys |
+| Jump Back to Yourself | Click **`You`** in the list |
+| Audio & Streamer Mode | **Settings** *(top right)* |
 
-Top right you can turn off the sounds and hide your own position, for example while streaming.
+---
 
-## Is it safe?
+## Security & Privacy
 
-Every release comes with `SECURITY.txt`. It lists everything the mod can do and the checksum of the file. New versions are only accepted if they are signed by us.
+Every release ships with **`SECURITY.txt`**, listing the exact **SHA-256** checksum and every Java, Minecraft, and Fabric class used by the mod:
 
-Sounds: [elevenlabs.io](https://elevenlabs.io)
+- **Zero Telemetry & Zero Account Access** — Never sends data about you, never reads your Minecraft account, and never launches external programs.
+- **No Unfair Advantage** — Diamond and Netherite blocks in landmarks render as stone; secret areas like the Diamond Cave are omitted.
+- **Encrypted Terrain Snapshot** — Map data is AES-128 encrypted (pure terrain height/color data, zero executable code) and unlocked automatically on join.
+- **Signed GitHub Updates** — GitHub self-updates only accept files signed with our private key.
 
-Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+---
+
+## Credits & Disclaimer
+
+- Sounds: [elevenlabs.io](https://elevenlabs.io) *(non-commercial use)*
+- Fan project. Not affiliated with the original Unstable SMP creators, Mojang, or Microsoft.
