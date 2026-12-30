@@ -21,7 +21,7 @@ Press **`J`** to explore 31 iconic builds across the Overworld, Nether, and End,
 
 - **Full 3D World, Zero Base Leaks** — Covers the entire playable world up to the exact borders across the **Overworld**, **Nether** (cutaway roof), **End**, and a dedicated **Underground** layer (*Theo's Prison*). Never shows other players or newly loaded chunks.
 - **Block-Accurate Exploration** — Terrain you visit yourself upgrades locally on your PC to block-level accuracy (saved in `project-unstable-map`). No Distant Horizons or Bobby needed.
-- **31 Iconic Landmarks & Instant Search** — Click any banner or start typing to search and smoothly fly the map camera straight there.
+- **31 Iconic Landmarks & Instant Search** — Click any banner or press **`F`** to search and smoothly fly the map camera straight there.
 - **Zero-Lag In-World Waypoint** — Right-click anywhere to set a live 3D waypoint with automatic `1:8` Nether conversion and a smooth arrival banner above your hotbar. Renders every frame (Lunar Client HUD Caching compatible).
 - **Streamer Mode** — Toggle **`My position: hidden`** (top right) to hide your player arrow, coordinates, and distances everywhere and always open the map centered on Spawn.
 - **Tactile Map-Table Audio** — Custom cloth, wood, and tongue-drum sounds tuned to the same key, tied to Minecraft's **UI** volume slider and muteable in one click.
@@ -48,12 +48,12 @@ When installed from GitHub, the mod automatically checks for signed updates on s
 | Action | Input |
 | --- | --- |
 | Open / Close Map | **`J`** *(rebindable)* or **`Esc`** |
-| Move Map | **Left-click & drag** |
+| Move Map | **`W`** **`A`** **`S`** **`D`** *(your movement keys)* or **left-click & drag** |
 | Rotate & Tilt | **Right-click & drag** |
 | Zoom *(locked to cursor)* | **Mouse wheel** |
 | Fly Camera to Landmark | **Click** a name or banner |
 | Set / Remove Waypoint | **Right-click** terrain, banner, or waypoint cross |
-| Search Landmarks | **Type** → **`Enter`** |
+| Search Landmarks | **`F`**, type a name → **`Enter`** |
 | Previous / Next Build | **`←`** / **`→`** arrow keys |
 | Jump Back to Yourself | Click **`You`** in the list |
 | Audio & Streamer Mode | **Settings** *(top right)* |
