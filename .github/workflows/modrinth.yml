@@ -79,14 +79,14 @@ jobs:
                   print(f"SHA-256 OK (SECURITY.txt): {actual}")
                   verified = True
 
-          # Exakte Minecraft-Version automatisch aus fabric.mod.json lesen (Fallback: 26.4.1)
-          game_version = os.environ["FALLBACK_GAME_VERSION"]
+          # Die Minecraft-Versionen aus fabric.mod.json lesen, mit Leerzeichen getrennt (Fallback: 26.4.1)
+          game_versions = [os.environ["FALLBACK_GAME_VERSION"]]
           with zipfile.ZipFile(jar_path, "r") as zf:
               if "fabric.mod.json" in zf.namelist():
                   meta = json.loads(zf.read("fabric.mod.json").decode("utf-8"))
                   mc = meta.get("custom", {}).get("project_unstable_map:minecraft", "").strip()
                   if mc:
-                      game_version = mc
+                      game_versions = mc.split()
 
           tag = os.environ["RELEASE_TAG"].lstrip("v")
           name = os.environ.get("RELEASE_NAME") or f"Project Unstable Map {tag}"
@@ -99,7 +99,7 @@ jobs:
               "dependencies": [
                   {"project_id": os.environ["FABRIC_API_ID"], "dependency_type": "required"}
               ],
-              "game_versions": [game_version],
+              "game_versions": game_versions,
               "version_type": "release",
               "loaders": ["fabric"],
               "featured": True,
@@ -112,7 +112,7 @@ jobs:
               json.dump(payload, f)
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_f:
               env_f.write(f"JAR_PATH={jar_path}\n")
-          print(f"Bereit fuer Modrinth: {jar_name} (Version {tag}, MC {game_version}, SHA-verified={verified})")
+          print(f"Bereit fuer Modrinth: {jar_name} (Version {tag}, MC {' '.join(game_versions)}, SHA-verified={verified})")
           PY
 
       - name: Upload version to Modrinth

@@ -5,7 +5,7 @@
 **The entire 1:1 Project Unstable world — rendered in full 3D right inside Minecraft.**  
 Press **`J`** to explore 31 iconic builds across the Overworld, Nether, and End, set live in-world waypoints, and navigate without leaking a single base.
 
-**Minecraft `26.4.1` · Fabric · 100% Optional · [Download Latest Release](https://github.com/ppie-png/project-unstable-map/releases/latest) · [Discord](https://discord.gg/3XNvgYCVTm)**
+**Minecraft `1.21.11` to `26.4.1` · Fabric · 100% Optional · [Download Latest Release](https://github.com/ppie-png/project-unstable-map/releases/latest) · [Discord](https://discord.gg/3XNvgYCVTm)**
 
 ![Project Unstable 3D Map Overview](images/overview.png)
 
@@ -34,7 +34,7 @@ Press **`J`** to explore 31 iconic builds across the Overworld, Nether, and End,
 
 ## Install
 
-You need **Minecraft `26.4.1`** with **Fabric Loader (`>= 0.20.1`)** and **[Fabric API](https://modrinth.com/mod/fabric-api)**.
+You need **Minecraft `1.21.11`, `26.1`, `26.2`, `26.3` or `26.4`** (one file fits all of them) with an up-to-date **Fabric Loader (`0.20.1` or later)** and **[Fabric API](https://modrinth.com/mod/fabric-api)**.
 
 1. Download `project-unstable-map-….jar` from the **[latest release](https://github.com/ppie-png/project-unstable-map/releases/latest)** *(or install via Modrinth)*.
 2. Drop it into your `mods` folder and launch the game.
